@@ -1,7 +1,6 @@
 # Week 1 reflection
 
-1. What is the difference between building a UI imperatively (plain DOM code) and
-   declaratively (React)?
+1. What is the difference between building a UI imperatively (plain DOM code) and declaratively (React)?
 
 Imperative UI means we manually tell the browser how to change the UI using DOM code. Declarative UI in React means we describe what the UI should look like, and React updates it when the data changes.
 
@@ -9,9 +8,9 @@ Imperative UI means we manually tell the browser how to change the UI using DOM 
 
 A React component must start with a capital letter so React can recognize it as a custom component instead of a normal HTML element.
 
-3. What does a fragment <>...</> do, and why not just use a <div>?
+3. What does a fragment <>...</> do, and why not just use a `<div>`?
 
-A fragment allows us to group multiple elements without adding an extra DOM element. It keeps the HTML structure cleaner than using an unnecessary <div>.
+A fragment allows us to group multiple elements without adding an extra DOM element. It keeps the HTML structure cleaner than using an unnecessary `<div>`.
 
 4. Name one benefit of splitting the UI into small components.
 
@@ -51,3 +50,31 @@ The application was tested manually to verify:
 - Category filtering works through URL query parameters.
 
 All listed functionality was manually tested and worked as expected.
+
+## Week 5 – Firebase Authentication and Personalised Category Preference
+
+### AI Assistance
+
+- **Tools used:** ChatGPT, VS Code, Firebase Console, browser developer tools, and PowerShell.
+- **What I asked:** I asked for guidance on integrating Firebase Authentication, understanding the supplied Week 5 starter project, implementing my assigned personal feature (remembering each user's preferred category), transferring the completed Week 5 application into my original Git repository, and debugging application errors.
+- **What I kept or changed:**
+  1. Integrated the lecturer's Week 5 starter files into my original CampusEats repository while preserving my Git history and existing documentation.
+  2. Used Firebase Authentication with email/password and Google sign-in, including registration, login, and logout.
+  3. Implemented per-user category preferences using the existing `useLocalStorage` custom hook.
+  4. Used the localStorage key format `ce-category-<uid>` to store each signed-in user's preferred category.
+  5. Ensured guests start with the `All` category and their selections are not saved.
+  6. Updated `VendorPage.jsx` to filter menu items based on the selected category.
+  7. Fixed an Orders page error caused by older order records using a different property name. Updated the display logic to support both `order.lines` and `order.items`.
+
+### Testing and Verification
+
+The application was manually tested to verify:
+
+- Users can register, log in, and log out.
+- Google sign-in is available.
+- Guests are redirected to the login page when accessing protected routes.
+- User A's preferred category remains selected after refreshing the page.
+- Guests start with the `All` category.
+- User B has a separate category preference from User A.
+- Switching between accounts preserves each user's saved category.
+- Cart,
