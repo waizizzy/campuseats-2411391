@@ -78,3 +78,33 @@ The application was manually tested to verify:
 - User B has a separate category preference from User A.
 - Switching between accounts preserves each user's saved category.
 - Cart,
+
+## Week 6 – Cloud Firestore: CRUD and Real-Time Data
+
+### Tools used
+
+- ChatGPT for guidance, debugging, code explanations and documentation.
+- Firebase Console for creating the Firestore database, seeding data and testing real-time updates.
+- Visual Studio Code for implementing and testing the React application.
+- Git and GitHub for version control.
+
+### What I asked
+
+- How to migrate vendor and menu data from JSON into Cloud Firestore.
+- How to implement real-time subscriptions using `onSnapshot()`.
+- How to store customer orders in Firestore using batch writes.
+- How to implement pickup time updates and order cancellation.
+- How to filter menu items using Firestore queries based on category.
+- How to debug compilation errors and maintain category dropdown options.
+
+### What I kept or changed
+
+- Used the suggested Firestore service functions for vendor subscriptions, menu subscriptions, seeding and order management.
+- Implemented Firestore queries using `where()` to filter menu items by category.
+- Maintained the existing per-user category preference using localStorage and the user's UID.
+- Modified the category dropdown logic to preserve previously discovered categories and prevent duplicate "All" options.
+- Tested the application using two browser sessions and verified that Firestore changes appeared without refreshing.
+
+### One thing the AI got wrong
+
+The AI initially provided category dropdown logic that caused previously available categories to disappear when a filter was selected. It also produced a version that could add duplicate "All" options. I tested the implementation, identified the problems and worked with the AI to correct the logic. I learned that filtered query results should not be the only source of dropdown options.

@@ -1,18 +1,16 @@
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
-import { useVendors } from "../hooks/useVendors.js";
+import { useVendor } from "../hooks/useVendor.js";
 import { useAuth } from "../hooks/useAuth.js";
 import { useLocalStorage } from "../hooks/useLocalStorage.js";
 import MenuList from "../components/MenuList.jsx";
 import { Loading, ErrorMessage } from "../components/Status.jsx";
 
-// The :id part of /vendor/:id arrives through useParams().
 function VendorPage() {
   const { id } = useParams();
-  const { vendors, loading, error, reload } = useVendors();
   const { user } = useAuth();
 
   // Each signed-in user gets their own saved category.
-  // Guests use All and do not save their selection.
   const storageKey = user ? `ce-category-${user.uid}` : "ce-category-guest";
 
   const [selectedCategory, setSelectedCategory] = useLocalStorage(
@@ -21,10 +19,26 @@ function VendorPage() {
     Boolean(user),
   );
 
-  if (loading) return <Loading />;
-  if (error) return <ErrorMessage message={error} onRetry={reload} />;
+  const { vendor, menu, loading, error } = useVendor(id, selectedCategory);
 
-  const vendor = vendors.find((v) => v.id === id);
+  // Keep previously discovered categories in the dropdown.
+  const [categories, setCategories] = useState(["All"]);
+
+  useEffect(() => {
+    setCategories((previous) => [
+      "All",
+      ...new Set(
+        [
+          ...previous.slice(1),
+          selectedCategory,
+          ...menu.map((item) => item.category),
+        ].filter((category) => category && category !== "All"),
+      ),
+    ]);
+  }, [menu, selectedCategory]);
+
+  if (loading) return <Loading />;
+  if (error) return <ErrorMessage message={error} />;
 
   if (!vendor) {
     return (
@@ -37,24 +51,12 @@ function VendorPage() {
     );
   }
 
-  // Get categories from all vendors so the preference remains available
-  // even when switching between vendors.
-  const categories = [
-    "All",
-    ...new Set(vendors.flatMap((v) => v.menu.map((item) => item.category))),
-  ];
-
-  // Display only items matching the selected category.
-  const filteredMenu =
-    selectedCategory === "All"
-      ? vendor.menu
-      : vendor.menu.filter((item) => item.category === selectedCategory);
-
   return (
     <section>
       <p>
         <Link to="/">← All vendors</Link>
       </p>
+
       <h2 className="section-title">{vendor.name}</h2>
       <p className="muted">
         {vendor.location} · {vendor.openHours}
@@ -75,7 +77,13 @@ function VendorPage() {
         </select>
       </div>
 
-      <MenuList items={filteredMenu} />
+      <MenuList
+        items={menu.map((item) => ({
+          ...item,
+          vendorId: vendor.id,
+          vendorName: vendor.name,
+        }))}
+      />
     </section>
   );
 }
