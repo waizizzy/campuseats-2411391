@@ -40,3 +40,22 @@ When the user selects `All`, the application subscribes to the complete menu col
 During development, I encountered a Vite compilation error because `db` was imported twice in `services/vendors.js`. This happened when I accidentally duplicated the Firebase import while updating the Firestore query. I fixed it by removing the duplicate import and keeping only one `db` import statement.
 
 I also encountered an issue where the category dropdown displayed duplicate `All` options or lost previously available categories after filtering. This happened because the dropdown options were generated from the filtered menu results. I fixed it by maintaining the category options in React state and removing duplicate `All` entries using a filter condition.
+
+# Week 7
+
+## 1. Copy one rule from your firestore.rules and explain it line by line: who is allowed, and which condition stops everyone else?
+
+One of the rules I implemented is the menu write rule:
+
+allow write: if isAdmin()
+|| (signedIn() && vendorOwner(vendorId) == request.auth.uid);
+
+The `allow write` statement controls who can create, update or delete menu items. The `isAdmin()` condition allows administrators to manage menu items. The `signedIn()` condition checks that the user is authenticated before allowing the vendor ownership check. The `vendorOwner(vendorId) == request.auth.uid` condition ensures that the authenticated user is the owner of the shop associated with the menu item. The `||` operator means either an administrator or the shop owner can perform the operation. Therefore, ordinary students cannot modify menu items, even if they try to access Firestore directly.
+
+## 2. For users, vendors, menu and orders: who can read and who can write each one, according to your rules?
+
+For the `users` collection, users can read and update their own profiles, while administrators can manage user documents. Students cannot change their own role because the update rule requires their role to remain unchanged. For the `vendors` collection, everyone can read approved shops, while administrators and shop owners have additional access; only administrators can approve or delete shops. For the `menu` subcollection, anyone can read menu items, but only the shop owner or an administrator can create, update or delete them. For the `orders` collection, students can read their own orders, vendors can read orders belonging to their shops, and administrators can read all orders. Students can create their own orders, update only the pickup time while the order is still Received, and cancel their own Received orders. Vendors can update only the status of orders belonging to their shops.
+
+## 3. Why is hiding the vendor buttons in React not enough to stop a student changing a menu price? What actually stops it?
+
+Hiding vendor buttons in React is not enough because the user interface only controls what users can see and interact with on the screen. A student could still open the browser developer tools or use another method to send a direct request to Firestore. React's `RoleRoute` helps prevent users with the wrong role from accessing certain pages, but it does not provide actual database security. Firestore Security Rules provide the real protection because Google checks them whenever a client attempts to read or write data. In my project, the menu write rule checks whether the authenticated user is an administrator or the owner of the shop. I tested this using Rules Playground with my student account, and the attempt to change the Nasi Lemak price was denied. This confirms that the restriction is enforced by Firestore rather than just the React interface.
