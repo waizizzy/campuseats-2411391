@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router";
 import { useVendor } from "../hooks/useVendor.js";
 import { useAuth } from "../hooks/useAuth.js";
 import { useLocalStorage } from "../hooks/useLocalStorage.js";
+import { filterMenuByCategory } from "../features.js";
 import MenuList from "../components/MenuList.jsx";
 import { Loading, ErrorMessage } from "../components/Status.jsx";
 
@@ -10,7 +11,6 @@ function VendorPage() {
   const { id } = useParams();
   const { user } = useAuth();
 
-  // Each signed-in user gets their own saved category.
   const storageKey = user ? `ce-category-${user.uid}` : "ce-category-guest";
 
   const [selectedCategory, setSelectedCategory] = useLocalStorage(
@@ -19,7 +19,8 @@ function VendorPage() {
     Boolean(user),
   );
 
-  const { vendor, menu, loading, error } = useVendor(id, selectedCategory);
+  // Subscribe to the complete menu.
+  const { vendor, menu, loading, error } = useVendor(id, "All");
 
   // Keep previously discovered categories in the dropdown.
   const [categories, setCategories] = useState(["All"]);
@@ -36,6 +37,12 @@ function VendorPage() {
       ),
     ]);
   }, [menu, selectedCategory]);
+
+  // Filter the menu when the selected category changes.
+  const filteredMenu = useMemo(
+    () => filterMenuByCategory(menu, selectedCategory),
+    [menu, selectedCategory],
+  );
 
   if (loading) return <Loading />;
   if (error) return <ErrorMessage message={error} />;
@@ -78,7 +85,7 @@ function VendorPage() {
       </div>
 
       <MenuList
-        items={menu.map((item) => ({
+        items={filteredMenu.map((item) => ({
           ...item,
           vendorId: vendor.id,
           vendorName: vendor.name,

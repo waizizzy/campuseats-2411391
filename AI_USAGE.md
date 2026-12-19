@@ -77,7 +77,6 @@ The application was manually tested to verify:
 - Guests start with the `All` category.
 - User B has a separate category preference from User A.
 - Switching between accounts preserves each user's saved category.
-- Cart,
 
 ## Week 6 – Cloud Firestore: CRUD and Real-Time Data
 
@@ -108,3 +107,35 @@ The application was manually tested to verify:
 ### One thing the AI got wrong
 
 The AI initially provided category dropdown logic that caused previously available categories to disappear when a filter was selected. It also produced a version that could add duplicate "All" options. I tested the implementation, identified the problems and worked with the AI to correct the logic. I learned that filtered query results should not be the only source of dropdown options.
+
+## Week 8 – Performance, Testing and Firebase Hosting
+
+### AI Assistance
+
+- **Tools used:** ChatGPT, Visual Studio Code, Firebase Console, Firebase CLI, PowerShell and Vitest.
+- **What I asked:** I asked for guidance on implementing React performance improvements, setting up automated tests using Vitest and React Testing Library, configuring Firebase Hosting, preparing the deployment configuration and debugging issues during development.
+- **What I kept or changed:**
+  1. Used `React.memo` for the `MenuItemCard` component to reduce unnecessary re-rendering.
+  2. Used `React.lazy` and `Suspense` to lazy-load the AdminPage, DashboardPage and SeedPage components.
+  3. Created automated tests for checkout validation, menu item interactions, protected routes, category filtering and the Counter component.
+  4. Configured Vitest with the `jsdom` environment and React Testing Library.
+  5. Added a deployment script in `package.json` to build and deploy the application using Firebase CLI.
+  6. Configured Firebase Hosting to use the `dist` directory and enabled SPA URL rewriting.
+  7. Deployed both the React application and Firestore security rules to my Firebase project.
+  8. Updated `README.md` with the live application URL and project information.
+
+### Testing and Verification
+
+The application was tested to verify:
+
+- All 14 automated tests passed across 5 test files.
+- The production build completed successfully.
+- AdminPage, DashboardPage and SeedPage were generated as separate JavaScript chunks.
+- Firebase Hosting deployment completed successfully.
+- Firestore security rules compiled and deployed successfully.
+- The live application loaded correctly and its main features worked.
+- React Router routes could be accessed directly through the deployed website.
+
+### One thing the AI got wrong
+
+The AI initially suggested modifying `useLocalStorage.js` and `CartProvider.jsx` with additional `useCallback` and `useMemo` optimisations. However, these changes caused unexpected navigation and cart quantity issues in the application. I investigated the problem and restored the original working implementations. This taught me that optimisation suggestions should be tested carefully and should not be applied without checking their impact on the existing application.

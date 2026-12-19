@@ -1,3 +1,5 @@
+import { memo } from "react";
+
 // MenuItemCard gets one item through props and reports clicks upward through onAdd.
 function MenuItemCard({ item, onAdd }) {
   return (
@@ -26,4 +28,4 @@ function MenuItemCard({ item, onAdd }) {
   );
 }
 
-export default MenuItemCard;
+export default memo(MenuItemCard);

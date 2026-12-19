@@ -1,7 +1,6 @@
 import { CartContext } from "./cart-context.js";
 import { useLocalStorage } from "../hooks/useLocalStorage.js";
 
-// CartProvider owns the cart and shares it with every component below it.
 export function CartProvider({ children }) {
   const [cart, setCart] = useLocalStorage("campuseats-cart", []);
 
@@ -33,7 +32,6 @@ export function CartProvider({ children }) {
     setCart((prev) => prev.filter((line) => line.item.id !== itemId));
   }
 
-  // Clear the cart after a successful Firestore order.
   function clearCart() {
     setCart([]);
   }
